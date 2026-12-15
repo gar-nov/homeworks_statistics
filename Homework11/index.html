@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Homework 11: interactive GBM and Ornstein–Uhlenbeck simulations, the multinomial-to-Poisson limit, and Markov and Chebyshev inequalities.">
+  <title>Homework 11 | Stochastic Processes and Probability Bounds</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="backlink" href="../index.html">← Back to Statistics Homeworks</a>
+  <header class="hero">
+    <div class="tag">STATISTICS HOMEWORKS / HOMEWORK 11</div>
+    <h1>Stochastic Processes and Probability Bounds</h1>
+    <p>From Poisson arrival counts to continuous-time diffusions, rare-event limits, and distribution-free inequalities.</p>
+  </header>
+
+  <section class="card" id="exercise1">
+    <h2><span class="section-number">01</span> Exercise 1 — Brownian-driven processes</h2>
+    <p>This exercise <strong>builds on the time-based Poisson simulation developed in Homework 10</strong>. The previous model generated exponential waiting times and plotted the resulting counting process. We retain the simulation framework and the visualization of stochastic trajectories, while introducing Gaussian Brownian increments to generate Geometric Brownian Motion and Ornstein–Uhlenbeck processes. A separate experiment connects the original Poisson simulation to Brownian motion through a compensated and rescaled counting process.</p>
+    <div class="compare-grid">
+      <div class="mini-panel">
+        <h3>Geometric Brownian Motion (GBM)</h3>
+        <div class="formula">dSₜ = μSₜ dt + σ<sub>G</sub>Sₜ dWₜ</div>
+        <p>Its random fluctuations are proportional to its current level. For S₀ &gt; 0, paths remain positive, but the process does not generally revert to a fixed mean.</p>
+        <div class="formula math-formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Sₜ = S₀ exp[(μ − </mtext><mfrac><msup><msub><mtext>σ</mtext><mtext>G</mtext></msub><mtext>2</mtext></msup><mtext>2</mtext></mfrac><mtext>)t + </mtext><msub><mtext>σ</mtext><mtext>G</mtext></msub><mtext>Wₜ]</mtext></mrow></math></div>
+        <p><strong>Proof:</strong> Itô's formula for log Sₜ gives d log Sₜ = (μ − σ<sub>G</sub>²/2)dt + σ<sub>G</sub>dWₜ. Integrating and exponentiating yields the solution.</p>
+        <div class="formula">E[Sₜ] = S₀e<sup>μt</sup><br>Var(Sₜ) = S₀²e<sup>2μt</sup>(e<sup>σ<sub>G</sub>²t</sup> − 1)</div>
+        <p>Because Wₜ is N(0,t), Sₜ is lognormal. These moments follow from E[e<sup>aWₜ</sup>] = e<sup>(a²t)/2</sup>.</p>
+      </div>
+      <div class="mini-panel">
+        <h3>Ornstein–Uhlenbeck (OU)</h3>
+        <div class="formula">dXₜ = θ(m − Xₜ)dt + σ<sub>O</sub>dWₜ, θ &gt; 0</div>
+        <p>The drift points toward long-run level <em>m</em>. The noise is additive, so an OU process can cross zero, even when its starting value is positive.</p>
+        <div class="formula">Xₜ = m + (X₀ − m)e<sup>−θt</sup> + σ<sub>O</sub>∫₀ᵗ e<sup>−θ(t−s)</sup>dWₛ</div>
+        <p><strong>Proof:</strong> Multiply the centered SDE by e<sup>θt</sup>, use the Itô product rule, integrate, and divide by e<sup>θt</sup>.</p>
+        <div class="formula math-formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable columnalign="left"><mtr><mtd><mrow><mtext>E[Xₜ] = m + (X₀ − m)</mtext><msup><mtext>e</mtext><mtext>−θt</mtext></msup></mrow></mtd></mtr><mtr><mtd><mrow><mtext>Var(Xₜ) = </mtext><mfrac><mrow><msup><msub><mtext>σ</mtext><mtext>O</mtext></msub><mtext>2</mtext></msup><mtext>(1 − </mtext><msup><mtext>e</mtext><mtext>−2θt</mtext></msup><mtext>)</mtext></mrow><mtext>2θ</mtext></mfrac></mrow></mtd></mtr></mtable></math></div>
+        <p>The stochastic integral is Gaussian by Itô isometry. As t → ∞, its distribution approaches N(m, σ<sub>O</sub>²/(2θ)).</p>
+      </div>
+    </div>
+    <p class="hint">The two processes describe different hypothetical financial quantities: a positive market index and a mean-reverting spread index. They use the same starting scale for visual comparison, not because real market prices and spreads have identical units.</p>
+  </section>
+
+  <section class="card" id="paths-section">
+    <h2><span class="section-number">02</span> Trajectory and distribution experiment</h2>
+    <p>Simulate both processes at the same time points. <strong>Exact transition formulas</strong> are used at every step, rather than a potentially biased Euler approximation. Gaussian shocks are coupled to a common Brownian driver, with the exact within-step correlation required by OU's weighted stochastic integral.</p>
+    <div class="control-grid">
+      <label>Time horizon T (years)<input id="horizon" type="number" min="0.5" max="10" step="0.5" value="4"></label>
+      <label>Time steps<input id="steps" type="number" min="20" max="500" step="10" value="200"></label>
+      <label>Independent paths<input id="paths-count" type="number" min="100" max="4000" step="100" value="1200"></label>
+      <label>Random seed<input id="seed" type="number" min="1" max="999999" step="1" value="2026"></label>
+      <label>Starting level S₀ = X₀<input id="start" type="number" min="10" max="300" step="10" value="100"></label>
+      <label>GBM drift μ (/year)<input id="drift" type="number" min="-0.3" max="0.3" step="0.01" value="0.06"></label>
+      <label><span>GBM volatility σ<sub>G</sub> (/√year)</span><input id="gbm-sigma" type="number" min="0.01" max="0.8" step="0.01" value="0.25"></label>
+      <label>OU reversion θ (/year)<input id="theta" type="number" min="0.1" max="5" step="0.1" value="1.2"></label>
+      <label>OU target m<input id="target" type="number" min="10" max="300" step="5" value="85"></label>
+      <label><span>OU noise σ<sub>O</sub> (level/√year)</span><input id="ou-sigma" type="number" min="1" max="60" step="1" value="20"></label>
+    </div>
+    <div class="buttonrow">
+      <button id="run-paths" type="button">Resimulate trajectories</button>
+      <button id="reset-paths" type="button" class="secondary">Reset defaults</button>
+    </div>
+    <p class="status" id="paths-status" aria-live="polite"></p>
+    <div class="metrics" id="path-metrics"></div>
+    <div class="grid2">
+      <div class="plot-panel"><h3>GBM: simulated paths</h3><div id="gbm-paths" class="chart"></div><p class="legend"><span class="legend-dot teal"></span> Sample paths &nbsp; <span class="legend-line blue"></span> Theoretical mean</p></div>
+      <div class="plot-panel"><h3>OU: simulated paths</h3><div id="ou-paths" class="chart"></div><p class="legend"><span class="legend-dot orange"></span> Sample paths &nbsp; <span class="legend-line blue"></span> Theoretical mean &nbsp; <span class="legend-line gray"></span> Target m</p></div>
+    </div>
+    <div class="grid2">
+      <div class="plot-panel"><h3>GBM terminal-value distribution</h3><div id="gbm-hist" class="chart"></div></div>
+      <div class="plot-panel"><h3>OU terminal-value distribution</h3><div id="ou-hist" class="chart"></div></div>
+    </div>
+    <h3>Terminal moments: experiment versus theory</h3>
+    <div class="table-scroll" id="path-moments"></div>
+    <div class="interpretation" id="path-interpretation"></div>
+    <p class="hint">The histograms use simulated density bars and theoretical probability density curves. A finite Monte Carlo sample illustrates the distributions; it cannot establish almost-sure properties or prove an SDE solution.</p>
+
+    <h3>Bridge to Homework 10: compensated Poisson noise</h3>
+    <p>Homework 10 used <strong>W = −log(1−U)/λ</strong> to generate exponential waiting times and the event count N<sub>λ</sub>(t). Reuse those waiting times here, but center and rescale the resulting counting process:</p>
+    <div class="formula math-formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mtext>B</mtext><mtext>λ</mtext></msub><mtext>(t) = </mtext><mfrac><mrow><msub><mtext>N</mtext><mtext>λ</mtext></msub><mtext>(t) − λt</mtext></mrow><msqrt><mtext>λ</mtext></msqrt></mfrac></mrow></math></div>
+    <p>It has mean zero and variance t. As the Poisson intensity λ → ∞, its finite-dimensional distributions (and the process in the usual Skorokhod topology) converge to those of Brownian motion. For a fixed finite λ, however, B<sub>λ</sub> still has jumps: it is <strong>not</strong> Brownian motion and is <strong>not</strong> the exact driver used in the GBM/OU experiment above.</p>
+    <div class="controls compact-controls"><label>Poisson intensity λ (per year)
+      <select id="bridge-rate"><option value="5">5</option><option value="25">25</option><option value="100" selected>100</option><option value="500">500</option><option value="1500">1500</option></select>
+    </label><button id="run-bridge" type="button" class="secondary">Regenerate noise comparison</button></div>
+    <div id="bridge-chart" class="chart"></div>
+    <p class="legend"><span class="legend-line teal"></span> Centered Poisson counting path &nbsp; <span class="legend-line orange"></span> Brownian sample path (independent realization)</p>
+    <div class="formula math-formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>E[</mtext><msup><mtext>e</mtext><mrow><mtext>iu</mtext><msub><mtext>B</mtext><mtext>λ</mtext></msub><mtext>(t)</mtext></mrow></msup><mtext>] = exp{λt[</mtext><msup><mtext>e</mtext><mfrac><mtext>iu</mtext><msqrt><mtext>λ</mtext></msqrt></mfrac></msup><mtext> − 1 − </mtext><mfrac><mtext>iu</mtext><msqrt><mtext>λ</mtext></msqrt></mfrac><mtext>]} → exp(</mtext><mfrac><mtext>−u²t</mtext><mtext>2</mtext></mfrac><mtext>)</mtext></mrow></math></div>
+    <p class="hint">Taylor expansion of e<sup>iu/√λ</sup> proves the displayed limit for each t. The chart compares representative paths, not a pathwise convergence theorem.</p>
+  </section>
+
+  <section class="card" id="exercise2">
+    <h2><span class="section-number">03</span> Exercise 2 — The multinomial-to-Poisson limit</h2>
+    <p>Imagine n independent transaction opportunities. Each has a very small probability of belonging to one of three rare-event classes (for example: a price jump, a liquidity interruption, or a risk alert); all remaining outcomes form a fourth, ordinary class. Keep <strong>λ₁, λ₂ and λ₃ fixed</strong> as n grows and define Λ = λ₁ + λ₂ + λ₃.</p>
+    <div class="formula math-formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>(C₁, C₂, C₃, C₀) ∼ Multinomial(n; </mtext><mfrac><mtext>λ₁</mtext><mtext>n</mtext></mfrac><mtext>, </mtext><mfrac><mtext>λ₂</mtext><mtext>n</mtext></mfrac><mtext>, </mtext><mfrac><mtext>λ₃</mtext><mtext>n</mtext></mfrac><mtext>, 1 − </mtext><mfrac><mtext>Λ</mtext><mtext>n</mtext></mfrac><mtext>),  n ≥ Λ</mtext></mrow></math></div>
+    <h3>Joint probability proof</h3>
+    <p>Fix nonnegative integers k₁, k₂ and k₃, and write K = k₁ + k₂ + k₃. The multinomial mass function gives</p>
+    <div class="formula math-formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable columnalign="left"><mtr><mtd><mrow><mtext>P(C₁=k₁, C₂=k₂, C₃=k₃) = </mtext><mfrac><mtext>n!</mtext><mtext>(n−K)!</mtext></mfrac><mtext> · </mtext><munderover><mtext>∏</mtext><mrow><mtext>i=1</mtext></mrow><mtext>3</mtext></munderover><mfrac><msup><mrow><mfrac><mtext>λᵢ</mtext><mtext>n</mtext></mfrac></mrow><mtext>kᵢ</mtext></msup><mtext>kᵢ!</mtext></mfrac><mtext> · </mtext><msup><mrow><mtext>1 − </mtext><mfrac><mtext>Λ</mtext><mtext>n</mtext></mfrac></mrow><mtext>n−K</mtext></msup></mrow></mtd></mtr><mtr><mtd><mrow><mtext>= </mtext><mfrac><mtext>n(n−1)···(n−K+1)</mtext><msup><mtext>n</mtext><mtext>K</mtext></msup></mfrac><mtext> · </mtext><msup><mrow><mtext>1 − </mtext><mfrac><mtext>Λ</mtext><mtext>n</mtext></mfrac></mrow><mtext>n−K</mtext></msup><mtext> · </mtext><munderover><mtext>∏</mtext><mrow><mtext>i=1</mtext></mrow><mtext>3</mtext></munderover><mfrac><msup><mtext>λᵢ</mtext><mtext>kᵢ</mtext></msup><mtext>kᵢ!</mtext></mfrac></mrow></mtd></mtr></mtable></math></div>
+    <p>For each fixed K, the first bracket tends to 1, while (1−Λ/n)<sup>n−K</sup> tends to e<sup>−Λ</sup>. Therefore</p>
+    <div class="formula math-formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable columnalign="left"><mtr><mtd><mrow><mrow><munder><mtext>lim</mtext><mtext>n→∞</mtext></munder><mtext> P(C₁=k₁,C₂=k₂,C₃=k₃)</mtext></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mtext>= </mtext><munderover><mtext>∏</mtext><mrow><mtext>i=1</mtext></mrow><mtext>3</mtext></munderover><mfrac><mrow><msup><mtext>e</mtext><mtext>−λᵢ</mtext></msup><msup><mtext>λᵢ</mtext><mtext>kᵢ</mtext></msup></mrow><mtext>kᵢ!</mtext></mfrac></mrow></mtd></mtr></mtable></math></div>
+    <p>This is the product of three Poisson mass functions, so the rare-category counts converge <strong>jointly to independent Poisson(λᵢ) random variables</strong>. This is stronger than showing just a binomial marginal converges.</p>
+    <h3>Generating-function verification</h3>
+    <div class="formula math-formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable columnalign="left"><mtr><mtd><mrow><msub><mtext>G</mtext><mtext>n</mtext></msub><mtext>(z₁,z₂,z₃) = </mtext><msup><mrow><mtext>1 + </mtext><mfrac><mrow><munderover><mtext>Σ</mtext><mrow><mtext>i=1</mtext></mrow><mtext>3</mtext></munderover><mtext>λᵢ(zᵢ−1)</mtext></mrow><mtext>n</mtext></mfrac></mrow><mtext>n</mtext></msup></mrow></mtd></mtr><mtr><mtd><mrow><mtext>→ exp[</mtext><munderover><mtext>Σ</mtext><mrow><mtext>i=1</mtext></mrow><mtext>3</mtext></munderover><mtext>λᵢ(zᵢ−1)] = </mtext><munderover><mtext>∏</mtext><mrow><mtext>i=1</mtext></mrow><mtext>3</mtext></munderover><mtext>exp[λᵢ(zᵢ−1)]</mtext></mrow></mtd></mtr></mtable></math></div>
+    <p>Each factor on the right is a Poisson probability generating function. For finite n, Cov(Cᵢ,Cⱼ) = −λᵢλⱼ/n for i≠j, which tends to zero; <em>zero covariance alone would not prove independence</em>, but the joint limit does. A single category gives the familiar Binomial(n, λ/n) → Poisson(λ) special case.</p>
+  </section>
+
+  <section class="card" id="poisson-experiment">
+    <h2><span class="section-number">04</span> Rare-event convergence experiment</h2>
+    <p>Adjust n while holding λ₁, λ₂ and λ₃ fixed. Each repetition generates the complete four-category multinomial sample, not three independently sampled binomials. Compare the observed first-category histogram with its exact Binomial(n, λ₁/n) marginal and its limiting Poisson(λ₁) law.</p>
+    <div class="control-grid">
+      <label>Opportunities n<select id="multi-n"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="300" selected>300</option><option value="1000">1,000</option><option value="5000">5,000</option></select></label>
+      <label>Rare-event λ₁<input id="lambda1" type="number" min="0.1" max="6" step="0.1" value="2"></label>
+      <label>Rare-event λ₂<input id="lambda2" type="number" min="0.1" max="6" step="0.1" value="3"></label>
+      <label>Rare-event λ₃<input id="lambda3" type="number" min="0.1" max="6" step="0.1" value="1"></label>
+      <label>Simulated datasets<input id="multi-reps" type="number" min="200" max="3000" step="100" value="1600"></label>
+    </div>
+    <div class="buttonrow"><button id="run-multi" type="button">Run rare-event experiment</button><button id="reset-multi" type="button" class="secondary">Reset example</button></div>
+    <p class="status" id="multi-status" aria-live="polite"></p>
+    <div id="multi-metrics" class="metrics"></div>
+    <div id="multi-chart" class="chart"></div>
+    <p class="legend"><span class="legend-dot teal"></span> Empirical frequencies &nbsp; <span class="legend-line blue"></span> Exact binomial marginal &nbsp; <span class="legend-line orange"></span> Limiting Poisson</p>
+    <h3>Joint event check: C₁=1, C₂=2, C₃=0</h3>
+    <div id="joint-results" class="table-scroll"></div>
+    <div id="multi-interpretation" class="interpretation"></div>
+  </section>
+
+  <section class="card" id="exercise3">
+    <h2><span class="section-number">05</span> Exercise 3 — Markov's and Chebyshev's inequalities</h2>
+    <h3>Markov's inequality: statement and proof</h3>
+    <p>Let Y be any nonnegative random variable with finite mean, and let a &gt; 0. Since Y ≥ a·1<sub>{Y≥a}</sub> pointwise, taking expectations gives</p>
+    <div class="formula math-formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable columnalign="left"><mtr><mtd><mrow><mtext>E[Y] ≥ a · E[1{Y≥a}] = a · P(Y ≥ a)</mtext></mrow></mtd></mtr><mtr><mtd><mrow><mtext>⟹ P(Y ≥ a) ≤ </mtext><mfrac><mtext>E[Y]</mtext><mtext>a</mtext></mfrac></mrow></mtd></mtr></mtable></math></div>
+    <p><strong>Discrete version:</strong> E[Y] = Σ<sub>y&lt;a</sub> yP(Y=y) + Σ<sub>y≥a</sub> yP(Y=y) ≥ aΣ<sub>y≥a</sub>P(Y=y). <strong>Continuous version:</strong> E[Y] = ∫₀∞ yf(y)dy ≥ ∫ₐ∞ yf(y)dy ≥ a∫ₐ∞ f(y)dy. The indicator argument is the general proof and requires neither a density nor a discrete support.</p>
+    <h3>Chebyshev's inequality: statement and proof</h3>
+    <p>Let X have finite mean μ and finite variance σ². Apply Markov to the nonnegative random variable Y=(X−μ)² with threshold ε²:</p>
+    <div class="formula math-formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtable columnalign="left"><mtr><mtd><mrow><mtext>P(|X−μ| ≥ ε) = P((X−μ)² ≥ ε²)</mtext></mrow></mtd></mtr><mtr><mtd><mrow><mtext>≤ </mtext><mfrac><mtext>E[(X−μ)²]</mtext><mtext>ε²</mtext></mfrac><mtext> = </mtext><mfrac><mtext>σ²</mtext><mtext>ε²</mtext></mfrac><mtext>,    ε &gt; 0</mtext></mrow></mtd></mtr></mtable></math></div>
+    <p>With σ &gt; 0 and ε = kσ, this becomes <strong>P(|X−μ| ≥ kσ) ≤ 1/k²</strong>. The result applies to discrete, continuous, and mixed distributions. If σ = 0, X = μ almost surely and every strictly positive deviation probability is zero.</p>
+    <h3>Why these bounds matter</h3>
+    <p>Neither inequality assumes normality or independence. Both are upper bounds, not predictions of the exact probability. They may be conservative; specially constructed discrete distributions show that the bounds can also be attained exactly.</p>
+  </section>
+
+  <section class="card" id="bounds-experiment">
+    <h2><span class="section-number">06</span> Probability bounds: exact values versus guarantees</h2>
+    <div class="grid2">
+      <div class="plot-panel">
+        <h3>Markov: upper tail</h3>
+        <label>Distribution of nonnegative Y<select id="markov-dist"><option value="exponential">Exponential(rate 1) — continuous</option><option value="bernoulli">Bernoulli(p = 0.35) — discrete</option><option value="tight">Two-point equality example — discrete</option></select></label>
+        <label>Threshold a: <output id="markov-a-value">2.0</output><input id="markov-a" type="range" min="0.5" max="5" step="0.1" value="2"></label>
+        <div id="markov-plot" class="chart"></div><div id="markov-metrics" class="bound-details"></div>
+      </div>
+      <div class="plot-panel">
+        <h3>Chebyshev: distance from mean</h3>
+        <label>Distribution of X<select id="cheby-dist"><option value="normal">Standard Normal — continuous</option><option value="exponential">Exponential(rate 1) — continuous</option><option value="tight">Three-point equality example — discrete</option></select></label>
+        <label>Distance kσ: <output id="cheby-k-value">2.0</output><input id="cheby-k" type="range" min="1" max="3.5" step="0.1" value="2"></label>
+        <div id="cheby-plot" class="chart"></div><div id="cheby-metrics" class="bound-details"></div>
+      </div>
+    </div>
+    <p class="hint">For the Markov equality example, P(Y=a)=1/4 and P(Y=0)=3/4. For the Chebyshev equality example at the selected k≥1, P(X=±k)=1/(2k²) and P(X=0)=1−1/k²; its variance is exactly one. These examples depend on the chosen threshold and are not fixed distributions across slider settings.</p>
+  </section>
+
+  <section class="card" id="discussion">
+    <h2><span class="section-number">07</span> Discussion and references</h2>
+    <p><strong>Processes:</strong> GBM represents multiplicative uncertainty and remains positive from a positive start; OU has an attracting mean and a nondegenerate Gaussian stationary distribution when θ&gt;0. Their means, variances, and terminal densities can be compared directly to simulation. Neither idealized model is a verified forecast of financial markets.</p>
+    <p><strong>Poisson connection:</strong> The waiting-time generator from Homework 10 is deliberately reused to construct compensated Poisson paths. Increasing their intensity produces a Brownian limit in distribution, not an exact identity at finite intensity.</p>
+    <p><strong>Rare events and bounds:</strong> Three initially dependent multinomial rare-category counts converge jointly to independent Poisson laws. Markov and Chebyshev need only first and second moments, respectively, and therefore apply even when a detailed probability model is unavailable.</p>
+    <h3>References</h3>
+    <ul class="references">
+      <li><a href="https://stats.libretexts.org/Bookshelves/Probability_Theory/Probability_Mathematical_Statistics_and_Stochastic_Processes_%28Siegrist%29/18%3A_Brownian_Motion/18.04%3A_Geometric_Brownian_Motion" target="_blank" rel="noopener noreferrer">Siegrist — Geometric Brownian Motion, Statistics LibreTexts</a> (lognormal solutions and moments).</li>
+      <li><a href="https://math.ucdavis.edu/~hunter/m280_09/ch.pdf" target="_blank" rel="noopener noreferrer">UC Davis — Lecture notes on stochastic processes</a> (OU process and stationary Gaussian law).</li>
+      <li><a href="https://www.mdpi.com/1099-4300/27/12/1188" target="_blank" rel="noopener noreferrer">A Review: Construction of Statistical Distributions — Section 4.3</a> (joint multinomial-to-independent-Poisson limit for rare categories).</li>
+      <li><a href="https://archive.math.arizona.edu/jwatkins/chemkinetics.pdf#page=69" target="_blank" rel="noopener noreferrer">Structure and Approximation for Markov Chains in (Bio)chemical Kinetics — Lecture 4, p. 69</a> (functional central limit theorem for the compensated Poisson process).</li>
+      <li><a href="https://www.probabilitycourse.com/chapter6/6_2_2_markov_chebyshev_inequalities.php" target="_blank" rel="noopener noreferrer">Pishro-Nik — Markov and Chebyshev inequalities</a> (proofs and applications).</li>
+    </ul>
+  </section>
+  <footer>STATISTICS HOMEWORKS · HOMEWORK 11</footer>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

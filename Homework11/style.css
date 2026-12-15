@@ -1,0 +1,46 @@
+:root{--ink:#29323a;--muted:#65707a;--line:#dedfe2;--blue:#2563eb;--teal:#0d9488;--orange:#ea7a32;--purple:#7c3aed}*{box-sizing:border-box}body{margin:0;background:#fafafa;color:var(--ink);font:15px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif}.wrap{max-width:980px;margin:auto;padding:24px 22px 48px}.backlink{font-size:13px;color:#58616a;text-decoration:none}.hero{text-align:center;background:white;padding:45px 25px 37px;margin:23px 0 26px;border-bottom:2px solid #333}.tag{font-size:11px;letter-spacing:.15em;color:#737b82;font-weight:700}.hero h1{font-size:clamp(30px,5vw,45px);line-height:1.2;margin:14px 0}.hero p{max-width:670px;margin:auto;color:var(--muted)}.card{background:white;border:1px solid var(--line);border-radius:11px;padding:27px 29px;margin:22px 0;box-shadow:0 1px 2px #00000006}.card h2{font-size:22px;margin:0 0 15px;display:flex;align-items:center;gap:12px}.section-number{display:inline-flex;align-items:center;justify-content:center;border:1px solid #c8cdd1;border-radius:6px;color:#616b73;font-size:12px;width:35px;height:35px;flex-shrink:0}.card h3{font-size:16px;margin:24px 0 10px}.card p{margin:12px 0}.formula{font-family:Georgia,serif;background:#f3f5f6;border-radius:4px;padding:3px 6px}.mathline{text-align:center;font-size:24px;font-family:Georgia,serif;padding:13px}.controls label{font-size:13px;font-weight:650;display:block;margin:9px 0}.controls textarea{width:100%;resize:vertical;min-height:160px;border:1px solid #cdd2d7;border-radius:7px;padding:13px;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#303b45;background:#fcfcfd}.buttonrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:11px}button{border:1px solid #38434b;border-radius:6px;padding:10px 16px;background:#38434b;color:white;font-weight:650;cursor:pointer}button:hover{filter:brightness(.9)}button.secondary{background:white;color:#38434b}.note,.hint{font-size:13px;color:var(--muted)}.note{min-height:18px}.summary{font-size:13px;font-weight:650;color:#52616b}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin:7px 0 16px}th,td{padding:9px 12px;border-bottom:1px solid #e5e8eb;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}thead th{background:#f1f3f5;color:#48545f;font-size:12px}tbody tr:last-child{background:#f7f8f9;font-weight:700}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:23px 0}.metrics>div{background:#f4f5f6;padding:13px;border-radius:7px}.metrics small{font-size:12px;color:var(--muted);display:block}.metrics strong{font-size:22px;display:block;line-height:1.4;overflow-wrap:anywhere}.chart{width:100%;overflow:hidden;margin:14px 0}.chart svg{display:block;width:100%;height:auto}.interpretation{border-left:3px solid #8b949d;background:#f6f7f8;padding:16px 18px;border-radius:4px;margin-top:15px}.interpretation p{margin:7px 0}.compact{display:flex;gap:12px;align-items:center}.compact select{padding:7px 12px;border:1px solid #cbd0d5;border-radius:5px;background:white}a{color:#475d73}footer{text-align:center;color:#899199;font-size:11px;letter-spacing:.12em;margin:36px 0 0}@media(max-width:700px){.grid2{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:19px}.card h2{font-size:19px}.wrap{padding:16px}.hero{padding:35px 15px}}
+
+.chart svg{width:100%;height:auto;display:block}.formula{background:#f4f4f4;padding:12px;border-radius:6px;overflow-wrap:anywhere}.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end}.controls label{display:flex;flex-direction:column;gap:5px}textarea{width:100%;min-height:180px} .note{padding:12px;background:#f4f4f4} .chart{margin:16px 0} .controls input{max-width:130px} .legend{font-size:13px;color:#555}
+/* Homework 11: additional interactive displays, original layout on the HW10 base */
+html{scroll-behavior:smooth}
+.card h2{line-height:1.35}.card h3{margin-top:24px}
+.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:17px 0}
+.mini-panel,.plot-panel{min-width:0;background:#fcfcfc;border:1px solid #e8ebee;border-radius:8px;padding:17px}
+.mini-panel h3,.plot-panel h3{margin-top:0;font-size:16px}
+.mini-panel p{font-size:13px;line-height:1.72}
+.formula{display:block;line-height:1.85;margin:13px 0;font-family:Georgia,'Times New Roman',serif;font-size:15px;overflow-x:auto}
+.formula sup,.formula sub{line-height:0}.control-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin:18px 0}
+.control-grid label,.plot-panel label{display:flex;flex-direction:column;gap:6px;color:#46525b;font-size:12px;font-weight:650}
+.control-grid input,.control-grid select,.plot-panel select{width:100%;min-width:0;border:1px solid #cbd0d5;border-radius:6px;background:#fff;color:#2c3740;padding:10px;font-size:13px;font-family:inherit}
+.control-grid input{max-width:none}.buttonrow{margin:18px 0;align-items:center}.status{font-size:12px;color:#63717e;min-height:20px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.metrics>div{background:#f5f7f8;border:1px solid #edf0f2;border-radius:7px}
+.metrics strong{font-size:19px;line-height:1.3}.plot-panel .chart{margin:6px 0 8px}
+.chart svg{display:block;width:100%;height:auto}.plot-panel .legend{font-size:11px;line-height:1.65}
+.legend{font-size:12px;color:#65707a;line-height:1.7}
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.legend-line{display:inline-block;width:19px;height:3px;vertical-align:middle;margin:0 4px 2px 0}
+.teal{background:#0d9488}.blue{background:#2563eb}.orange{background:#ea7a32}.gray{background:#89929b}
+.interpretation{margin:17px 0 11px}.table-scroll{overflow:auto}.table-scroll td,.table-scroll th{white-space:normal;line-height:1.5}
+.compact-controls{margin-top:12px}.compact-controls select{width:auto;min-width:100px;border:1px solid #cbd0d5;padding:9px;border-radius:6px;background:#fff}
+.plot-panel select{margin-bottom:13px}.plot-panel input[type=range]{width:100%;accent-color:#38434b;margin:11px 0 16px}.plot-panel output{font-weight:750;color:#29323a}
+.bound-details{margin-top:5px;font-size:13px;line-height:1.7}.bound-details strong{font-size:17px}.bound-details .bartrack{background:#e8ebee;height:13px;border-radius:4px;overflow:hidden;margin:5px 0 11px}
+.bound-details .barfill{height:100%;border-radius:4px}.bound-details .barlabel{display:flex;justify-content:space-between;gap:8px}
+.references{padding-left:22px;font-size:13px;line-height:1.85}.references li{margin:5px 0}
+@media(max-width:850px){.control-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.compare-grid{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-panel,.plot-panel{padding:14px}}
+@media(max-width:420px){.control-grid{grid-template-columns:1fr 1fr}.control-grid label{font-size:11px}.control-grid input,.control-grid select{font-size:12px;padding:8px}.metrics strong{font-size:16px}.formula{font-size:14px}}
+
+/* Homework 11 presentation corrections: align inputs with adjacent action buttons. */
+.compact-controls{display:flex;align-items:flex-end;column-gap:18px;row-gap:12px;flex-wrap:wrap;margin:18px 0}
+.compact-controls label{display:flex;flex-direction:column;gap:8px;margin:0;min-width:220px;font-size:13px;font-weight:650;line-height:1.4}
+.compact-controls select,.compact-controls button{height:44px;min-height:44px;box-sizing:border-box;margin:0;padding:0 15px;line-height:normal;font:inherit;font-size:13px}
+.compact-controls select{width:265px;max-width:100%;padding-right:34px}
+.compact-controls button{align-self:flex-end;font-weight:650;white-space:normal}
+/* Native MathML provides true, vertically stacked fractions with no CDN dependency. */
+.math-formula{overflow-x:auto;overflow-y:hidden;padding:15px 18px;font-size:16px;line-height:1.5}
+.math-formula math{font-family:'Cambria Math','STIX Two Math','Latin Modern Math',serif;font-size:1.07em;width:max-content;max-width:none;min-width:0}
+.math-formula mtable{columnalign:left}
+.math-formula mtr:not(:first-child) mtd{padding-top:.45em}
+.math-formula mfrac{linethickness:1.1px}
+@media(max-width:600px){.compact-controls{align-items:stretch}.compact-controls label{width:100%;min-width:0}.compact-controls select{width:100%}.compact-controls button{width:100%;align-self:stretch}.math-formula{font-size:14px;padding:12px}}
